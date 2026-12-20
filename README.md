@@ -4,6 +4,18 @@
 > [SpoolSwitch](https://github.com/homerjatmoes/spoolswitch) server. See [`NOTICE.md`](NOTICE.md) for the upstream
 > commit and the list of changes. The original tool's description follows unchanged.
 
+## Installing it in your Thingport
+
+1. As an admin, turn on **Administration → Tools → Users' own tools**.
+2. Open Thingport in the browser, signed in, and open the developer console (F12 → **Console**).
+3. Paste the whole of [`install/install-in-browser.js`](install/install-in-browser.js) and press Enter.
+4. Reload the page. **Filament shelf (SpoolSwitch)** is on the Tools page, and models get its **Filaments** tab and badge.
+
+Run it again to update to the latest version on `main`. It replaces the tool and keeps its spools. Thingport's tool
+editor can't carry the Filaments tab and badge settings, so pasting the files there by hand loses them.
+
+---
+
 # Filament shelf
 
 The household's filament spools on one shelf. Everyone adds the spools they have, and every model's page shows which
