@@ -1,0 +1,19 @@
+# Notice
+
+**Filament shelf (SpoolSwitch)** is a modified version of the **Filament shelf** tool from
+[Thingport](https://github.com/TautvydasDerzinskas/Thingport), by Tautvydas Derzinskas and the Thingport contributors.
+
+- Upstream: <https://github.com/TautvydasDerzinskas/Thingport/tree/main/tools/filament-shelf>
+- Copied from upstream commit `01d42732be7b1ef9d0ae8dd6589eaeda333666dd` (2026-12-20), tool version 1.0.2.
+- Licence: GNU Affero General Public License v3.0 only (`AGPL-3.0-only`), the same as Thingport. The full text is in
+  [`LICENSE`](LICENSE).
+
+## Changes from upstream
+
+Under section 5 of the AGPL, this file records that the work has been modified:
+
+- 2026-12-20 (homerjatmoes): tool renamed to "Filament shelf (SpoolSwitch)", author and version changed in
+  `source/tool.base.json` and rebuilt into `tool.json`, so it can be installed beside the original without confusion.
+  Added `LICENSE`, this `NOTICE.md` and the fork section at the top of `README.md`. No code changes yet.
+
+Planned: a "Sync from SpoolSwitch" action that reads spools from a SpoolSwitch server (read only).

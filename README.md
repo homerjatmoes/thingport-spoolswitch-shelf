@@ -1,3 +1,9 @@
+> **This is a fork.** *Filament shelf (SpoolSwitch)* is a modified copy of Thingport's **Filament shelf** tool, by
+> Tautvydas Derzinskas and the [Thingport](https://github.com/TautvydasDerzinskas/Thingport) contributors, licensed
+> under [AGPL-3.0-only](LICENSE). It adds (planned) a read-only sync of spools from a
+> [SpoolSwitch](https://github.com/homerjatmoes/spoolswitch) server. See [`NOTICE.md`](NOTICE.md) for the upstream
+> commit and the list of changes. The original tool's description follows unchanged.
+
 # Filament shelf
 
 The household's filament spools on one shelf. Everyone adds the spools they have, and every model's page shows which

@@ -1,9 +1,9 @@
 {
-  "name": "Filament shelf",
+  "name": "Filament shelf (SpoolSwitch)",
   "description": "The household's filament spools on one shelf: everyone adds what they have, and each model's page shows which filaments it needs and who has them.",
-  "version": "1.0.2",
-  "author": "Thingport contributors",
-  "authorUrl": "https://github.com/TautvydasDerzinskas/Thingport",
+  "version": "1.0.2-ss.1",
+  "author": "homerjatmoes, from Thingport contributors",
+  "authorUrl": "https://github.com/homerjatmoes/thingport-spoolswitch-shelf",
   "window": {
     "width": 1100,
     "height": 720
