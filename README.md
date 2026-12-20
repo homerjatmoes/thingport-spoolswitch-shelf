@@ -4,6 +4,17 @@
 > [SpoolSwitch](https://github.com/homerjatmoes/spoolswitch) server. See [`NOTICE.md`](NOTICE.md) for the upstream
 > commit and the list of changes. The original tool's description follows unchanged.
 
+## Syncing from SpoolSwitch
+
+**Sync** (beside **Add spool**) reads the active spools from SpoolSwitch's read-only `/api/export/spools` and puts each
+on your shelf: brand, material, the Spoolman filament name, color, grams left, and a note with the Spoolman id and
+location. Sync again to update weights and locations; spools archived or deleted in Spoolman are taken off. Spools you
+add by hand are never touched. A synced spool edited here goes back to Spoolman's version on the next sync.
+
+SpoolSwitch is tried at `http://192.168.1.50:8099`, then `https://spoolswitch.example.com`, and the one that answers is
+tried first next time. Those two are the tool's declared hosts in `source/tool.base.json`: change both places if the
+address changes, then build (`node source/build.mjs`) and install again.
+
 ## Installing it in your Thingport
 
 1. As an admin, turn on **Administration → Tools → Users' own tools**.

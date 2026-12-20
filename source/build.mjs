@@ -13,7 +13,7 @@ const read = (file) => fs.readFileSync(path.join(here, file), "utf8");
 
 // The files import each other; in one module they're its own, so those lines go.
 const local = /^import\s[^;]*\sfrom\s+"\.\/[\w-]+\.js";\n/gms;
-const files = ["colour.js", "shelf.js", "parts.js", "tab.js", "badge.js", "window.js"];
+const files = ["colour.js", "shelf.js", "parts.js", "spoolswitch.js", "tab.js", "badge.js", "window.js"];
 const parts = files.map((file) => {
   const text = read(file).replace(local, "");
   if (/^import\s/m.test(text)) throw new Error(`${file} imports something other than its neighbours`);

@@ -17,5 +17,7 @@ Under section 5 of the AGPL, this file records that the work has been modified:
   Added `LICENSE`, this `NOTICE.md` and the fork section at the top of `README.md`. No changes to the tool's code yet.
 - 2026-12-20 (homerjatmoes): added `install/install-in-browser.js`, which installs the tool as a user's own tool.
 - 2026-12-20 (homerjatmoes): replaced `source/icon.svg` with the SpoolSwitch shelf icon and rebuilt `tool.json`.
-
-Planned: a "Sync from SpoolSwitch" action that reads spools from a SpoolSwitch server (read only).
+- 2026-12-20 (homerjatmoes): added the SpoolSwitch sync: `source/spoolswitch.js` and its tests
+  (`source/test_spoolswitch.mjs`), a **Sync** button in `tool.html`, its handler and import in `source/window.js`, a
+  `sync` icon in `source/parts.js`, `spoolswitch.js` in `source/build.mjs`, the SpoolSwitch hosts and a new
+  description and version (1.0.2-ss.2) in `source/tool.base.json`, and `sync.*` labels in `locales/en.json`.

@@ -40,6 +40,7 @@ import {
   themeClass,
   toastFailures,
 } from "./parts.js";
+import { fetchExport, syncPlan } from "./spoolswitch.js";
 
 const MATERIAL_CHOICES = [...MATERIALS, "other"];
 const AMOUNT_CHOICES = [...AMOUNTS, "grams"];
@@ -365,6 +366,40 @@ export default function mount(thingport) {
       render();
       onFailed();
       throw error;
+    }
+  });
+
+  // ---- SpoolSwitch (this fork) ----
+
+  let syncing = false;
+  const syncFromSpoolSwitch = safely(async () => {
+    if (syncing) return;
+    syncing = true;
+    const button = $("sync");
+    button.disabled = true;
+    button.classList.add("fs-busy");
+    try {
+      const { spools } = await fetchExport(thingport);
+      if (closed) return;
+      // The reader's own entries as stored now, not as a read still going would leave them.
+      const mine = (await readAll(shared, { prefix: SPOOL })).filter((entry) => entry.mine);
+      const plan = syncPlan(spools, mine);
+      for (const { key, value } of plan.set) await write(key, () => shared.set(key, value));
+      for (const key of plan.remove) await write(key, () => shared.remove(key));
+      if (closed) return;
+      const added = plan.set.filter((change) => change.added).length;
+      const changed = plan.set.length - added;
+      ui.toast(
+        plan.set.length || plan.remove.length
+          ? t("sync.done", { total: plan.total, added, changed, removed: plan.remove.length })
+          : t("sync.same", { total: plan.total }),
+        "success",
+      );
+      await refresh();
+    } finally {
+      syncing = false;
+      button.disabled = false;
+      button.classList.remove("fs-busy");
     }
   });
 
@@ -825,6 +860,7 @@ export default function mount(thingport) {
       return void refresh();
     }
     if (act === "add-needed") return openDialog({ queue: missingOnShelf(needs, spoolsOf(entries ?? [])) });
+    if (act === "sync") return void syncFromSpoolSwitch();
   });
   needsStrip.addEventListener("click", (event) => {
     const chip = event.target.closest("[data-need]");

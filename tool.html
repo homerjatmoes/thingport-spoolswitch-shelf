@@ -444,6 +444,9 @@
       grid-template-columns: 1fr;
     }
   }
+  /* SpoolSwitch sync (this fork) */
+  .fs-btn.fs-busy svg { animation: fs-ss-spin 1s linear infinite; }
+  @keyframes fs-ss-spin { to { transform: rotate(360deg); } }
 </style>
 <div class="fs fs-ui">
   <div class="fs-filters">
@@ -472,6 +475,12 @@
           />
         </svg>
         <span class="fs-sr" id="fs-share-label" data-t="share.everyone">Everyone sees yours</span>
+      </button>
+      <button type="button" class="fs-btn fs-outline fs-small" id="fs-sync" data-act="sync" title="Sync from SpoolSwitch" data-t-title="sync.title">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46A7.93 7.93 0 0 0 20 12c0-4.42-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.24 7.74A7.93 7.93 0 0 0 4 12c0 4.42 3.58 8 8 8v3l4-4-4-4v3z" />
+        </svg>
+        <span data-t="sync.button">Sync</span>
       </button>
       <button type="button" class="fs-btn fs-primary fs-small" id="fs-add" data-act="add">
         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
