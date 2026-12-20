@@ -16,5 +16,6 @@ Under section 5 of the AGPL, this file records that the work has been modified:
   `source/tool.base.json` and rebuilt into `tool.json`, so it can be installed beside the original without confusion.
   Added `LICENSE`, this `NOTICE.md` and the fork section at the top of `README.md`. No changes to the tool's code yet.
 - 2026-12-20 (homerjatmoes): added `install/install-in-browser.js`, which installs the tool as a user's own tool.
+- 2026-12-20 (homerjatmoes): replaced `source/icon.svg` with the SpoolSwitch shelf icon and rebuilt `tool.json`.
 
 Planned: a "Sync from SpoolSwitch" action that reads spools from a SpoolSwitch server (read only).
