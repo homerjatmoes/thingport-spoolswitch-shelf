@@ -13,9 +13,10 @@ export const SYNCED = `${SPOOL}ss-`;
 export const syncedKey = (id) => `${SYNCED}${id}`;
 export const isSynced = (key) => typeof key === "string" && key.startsWith(SYNCED);
 
-/** Where SpoolSwitch is tried, in order: the LAN address first, then the public one. Each must be among the
- *  metadata's `hosts`. The one that answered last is tried first next time. */
-export const SPOOLSWITCH_URLS = ["http://192.168.1.50:8099", "https://spoolswitch.example.com"];
+/** Where SpoolSwitch is tried, in order. Empty in the repository: install/install-in-browser.js asks for the
+ *  address(es), puts them here and in the metadata's `hosts`, which Thingport fixes when the tool is saved. The one
+ *  that answered last is tried first next time. The installer looks for this line exactly; keep it on one line. */
+export const SPOOLSWITCH_URLS = [] /* set by the installer */;
 export const URL_KEY = "spoolswitch.url";
 
 const text = (value, max = 200) => (typeof value === "string" ? value.trim().slice(0, max) : "");
@@ -58,6 +59,7 @@ export function syncPlan(exported, mine) {
 
 /** The spools SpoolSwitch exports, from the first address that answers. */
 export async function fetchExport(thingport, urls = SPOOLSWITCH_URLS) {
+  if (!urls.length) throw new Error("No SpoolSwitch address set: run the installer again and enter it");
   const remembered = await thingport.storage.get(URL_KEY).catch(() => null);
   const order = [...new Set([remembered, ...urls].filter((url) => urls.includes(url)))];
   const failures = [];

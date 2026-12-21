@@ -1,14 +1,14 @@
 {
   "name": "Filament shelf (SpoolSwitch)",
   "description": "The household's filament spools on one shelf, synced from SpoolSwitch (Spoolman): each model's page shows which filaments it needs and who has them.",
-  "version": "1.0.2-ss.2",
+  "version": "1.0.2-ss.3",
   "author": "homerjatmoes, from Thingport contributors",
   "authorUrl": "https://github.com/homerjatmoes/thingport-spoolswitch-shelf",
   "window": {
     "width": 1100,
     "height": 720
   },
-  "hosts": ["192.168.1.50:8099", "spoolswitch.example.com"],
+  "hosts": [],
   "category": "planners",
   "locales": ["en", "lt", "es", "fr", "ru", "uk", "be", "zh", "de"],
   "modelPage": {

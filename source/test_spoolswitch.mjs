@@ -63,3 +63,8 @@ test("fetchExport falls back to the next address and remembers the one that answ
   tp.fetch = async () => ({ ok: false, status: 502, text: async () => "" });
   await assert.rejects(fetchExport(tp, urls), /didn't answer.*HTTP 502/);
 });
+
+test("with no address installed, sync says so instead of trying anything", async () => {
+  const tp = { storage: { get: async () => null, set: async () => {} }, fetch: async () => assert.fail("fetched") };
+  await assert.rejects(fetchExport(tp, []), /No SpoolSwitch address set/);
+});

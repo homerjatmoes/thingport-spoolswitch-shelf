@@ -4,26 +4,49 @@
 > [SpoolSwitch](https://github.com/homerjatmoes/spoolswitch) server. See [`NOTICE.md`](NOTICE.md) for the upstream
 > commit and the list of changes. The original tool's description follows unchanged.
 
+## What you need
+
+- **Thingport**, with **Administration → Tools → Users' own tools** turned on (an admin does this once).
+- **[SpoolSwitch](https://github.com/homerjatmoes/spoolswitch)** in front of your Spoolman, at a version with the
+  read-only `GET /api/export/spools`. Open `<your SpoolSwitch address>/api/export/spools` in a browser: it should show
+  JSON starting `{"source":"spoolswitch"`.
+- An address for SpoolSwitch that **the Thingport server** can reach. The request is made by Thingport's backend, not
+  your browser. On Unraid, a container on `br0` with its own IP usually can't be reached from other containers unless
+  **Settings → Docker → Host access to custom networks** is on, so a reverse-proxy address may be the one that works.
+  A login page in front of SpoolSwitch blocks it too: the sync sends no credentials.
+
+## Installing and updating
+
+1. Open your Thingport in the browser, signed in, and open the developer console (F12 → **Console**). Chrome may ask
+   you to type `allow pasting` first.
+2. Paste this line and press Enter:
+   ```js
+   fetch("https://raw.githubusercontent.com/homerjatmoes/thingport-spoolswitch-shelf/main/install/install-in-browser.js").then(r => r.text()).then(eval)
+   ```
+   or paste the whole of [`install/install-in-browser.js`](install/install-in-browser.js).
+3. It asks for your SpoolSwitch address: one, or several separated by commas, tried in order (for example a LAN address
+   and then a public one). Cancel installs nothing.
+4. The console says `Installed "Filament shelf (SpoolSwitch)" …`. Reload the page: the tool is on the Tools page, and
+   models get its **Filaments** tab and badge.
+
+Run the same line again to update. It offers the address you gave last time (kept in that browser), replaces the tool
+and keeps its spools. To change the address, run it and type the new one.
+
+The address goes into two places when you install: the tool's allowed `hosts` (Thingport only lets a tool reach the
+hosts it declares, fixed when it's saved) and the list Sync tries. That's why it's asked by the installer rather than
+set inside the tool. The repository's copy has no address in it. Thingport's own tool editor can't carry the Filaments
+tab and badge settings, so pasting the files there by hand loses them.
+
 ## Syncing from SpoolSwitch
 
-**Sync** (beside **Add spool**) reads the active spools from SpoolSwitch's read-only `/api/export/spools` and puts each
-on your shelf: brand, material, the Spoolman filament name, color, grams left, and a note with the Spoolman id and
-location. Sync again to update weights and locations; spools archived or deleted in Spoolman are taken off. Spools you
-add by hand are never touched. A synced spool edited here goes back to Spoolman's version on the next sync.
+**Sync** (beside **Add spool**) reads the active spools from SpoolSwitch and puts each on your shelf: brand,
+material, the Spoolman filament name, color, grams left, and a note with the Spoolman id and location. Sync again to
+update weights and locations; spools archived or deleted in Spoolman are taken off. Spools you add by hand are never
+touched. A synced spool edited here goes back to Spoolman's version on the next sync. Sync only reads: nothing is
+written to SpoolSwitch or Spoolman.
 
-SpoolSwitch is tried at `http://192.168.1.50:8099`, then `https://spoolswitch.example.com`, and the one that answers is
-tried first next time. Those two are the tool's declared hosts in `source/tool.base.json`: change both places if the
-address changes, then build (`node source/build.mjs`) and install again.
-
-## Installing it in your Thingport
-
-1. As an admin, turn on **Administration → Tools → Users' own tools**.
-2. Open Thingport in the browser, signed in, and open the developer console (F12 → **Console**).
-3. Paste the whole of [`install/install-in-browser.js`](install/install-in-browser.js) and press Enter.
-4. Reload the page. **Filament shelf (SpoolSwitch)** is on the Tools page, and models get its **Filaments** tab and badge.
-
-Run it again to update to the latest version on `main`. It replaces the tool and keeps its spools. Thingport's tool
-editor can't carry the Filaments tab and badge settings, so pasting the files there by hand loses them.
+When there are several addresses, the one that answered is tried first next time. If none answers, the message lists
+why each failed.
 
 ---
 

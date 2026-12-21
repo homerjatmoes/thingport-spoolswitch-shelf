@@ -21,3 +21,6 @@ Under section 5 of the AGPL, this file records that the work has been modified:
   (`source/test_spoolswitch.mjs`), a **Sync** button in `tool.html`, its handler and import in `source/window.js`, a
   `sync` icon in `source/parts.js`, `spoolswitch.js` in `source/build.mjs`, the SpoolSwitch hosts and a new
   description and version (1.0.2-ss.2) in `source/tool.base.json`, and `sync.*` labels in `locales/en.json`.
+- 2026-12-20 (homerjatmoes): the SpoolSwitch address is no longer built in. `source/spoolswitch.js` ships an
+  empty list and `source/tool.base.json` no hosts; `install/install-in-browser.js` asks for the address(es) and puts
+  them in both when it installs. Version 1.0.2-ss.3. README rewritten for installing with your own SpoolSwitch.
