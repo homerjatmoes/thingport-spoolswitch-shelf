@@ -24,3 +24,5 @@ Under section 5 of the AGPL, this file records that the work has been modified:
 - 2026-12-20 (homerjatmoes): the SpoolSwitch address is no longer built in. `source/spoolswitch.js` ships an
   empty list and `source/tool.base.json` no hosts; `install/install-in-browser.js` asks for the address(es) and puts
   them in both when it installs. Version 1.0.2-ss.3. README rewritten for installing with your own SpoolSwitch.
+- 2026-12-20 (homerjatmoes): README screenshots in `docs/`. `docs/admin-users-own-tools.png` is cropped and
+  highlighted from Thingport's `frontend/src/assets/screenshots/dark/30_admin_tools.png` (AGPL-3.0).

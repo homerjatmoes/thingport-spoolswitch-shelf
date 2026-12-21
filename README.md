@@ -6,7 +6,11 @@
 
 ## What you need
 
-- **Thingport**, with **Administration → Tools → Users' own tools** turned on (an admin does this once).
+- **Thingport**, with **Administration → Tools → Users' own tools** turned on (an admin does this once):
+
+  ![Administration → Tools, with Users' own tools switched on](docs/admin-users-own-tools.png)
+
+  <sub>Screenshot from Thingport's own documentation (AGPL-3.0), highlighted.</sub>
 - **[SpoolSwitch](https://github.com/homerjatmoes/spoolswitch)** in front of your Spoolman, at a version with the
   read-only `GET /api/export/spools`. Open `<your SpoolSwitch address>/api/export/spools` in a browser: it should show
   JSON starting `{"source":"spoolswitch"`.
@@ -28,6 +32,9 @@
    and then a public one). Cancel installs nothing.
 4. The console says `Installed "Filament shelf (SpoolSwitch)" …`. Reload the page: the tool is on the Tools page, and
    models get its **Filaments** tab and badge.
+5. Open it and press **Sync**, beside **Add spool**:
+
+   ![The Sync button beside Add spool](docs/sync-button.png)
 
 Run the same line again to update. It offers the address you gave last time (kept in that browser), replaces the tool
 and keeps its spools. To change the address, run it and type the new one.
@@ -38,6 +45,10 @@ set inside the tool. The repository's copy has no address in it. Thingport's own
 tab and badge settings, so pasting the files there by hand loses them.
 
 ## Syncing from SpoolSwitch
+
+![The shelf after a sync: one card per Spoolman spool, with brand, material, grams left and the Spoolman id and location](docs/shelf-synced.png)
+
+<sub>Sample spools, drawn by the tool itself in Thingport's dark theme.</sub>
 
 **Sync** (beside **Add spool**) reads the active spools from SpoolSwitch and puts each on your shelf: brand,
 material, the Spoolman filament name, color, grams left, and a note with the Spoolman id and location. Sync again to
