@@ -232,6 +232,15 @@ export const MAX_GRAMS = 100000;
 const inGrams = (value) => Number.isFinite(value) && value >= 0 && value <= MAX_GRAMS;
 const isGrams = (value) => value === null || inGrams(value);
 
+/** The most colours one spool says it's wound in. */
+export const MAX_COLOURS = 12;
+const areColours = (value) =>
+  value === undefined ||
+  (Array.isArray(value) && value.length > 1 && value.length <= MAX_COLOURS && value.every((one) => isHex(one)));
+
+/** Every colour of a spool: several for a dual-colour, gradient or rainbow one, whose `color` is the first. */
+export const coloursOf = (spool) => spool.colors ?? [spool.color];
+
 /** Whether a shared value is a spool this tool wrote, whole: anyone can write anything under its key. */
 export function isSpool(value) {
   return (
@@ -244,6 +253,7 @@ export function isSpool(value) {
     value.material.trim() !== "" &&
     isText(value.colorName) &&
     isHex(value.color) &&
+    areColours(value.colors) &&
     (value.left === null || AMOUNTS.includes(value.left)) &&
     isGrams(value.grams) &&
     isText(value.note, 2000)
@@ -257,16 +267,21 @@ export function spoolValue({
   material,
   colorName = "",
   color,
+  colors = [],
+  gradient = false,
   left = null,
   grams = null,
   note = "",
 }) {
+  const several = [...new Set(colors.map(normaliseHex).filter(Boolean))].slice(0, MAX_COLOURS);
   return {
     brand: brand.trim(),
     line: line.trim(),
     material: material.trim(),
     colorName: colorName.trim(),
     color: normaliseHex(color),
+    // Only where there are several, so every other spool is kept as it always was.
+    ...(several.length > 1 && { colors: several, ...(gradient && { gradient: true }) }),
     left: grams === null ? left : null,
     grams,
     note: note.trim(),
@@ -404,6 +419,8 @@ export function grade(needed, spool) {
   if (spool.grams === 0) return null;
   if (needed.type && family(needed.type) !== family(spool.material)) return null;
   if (!needed.color) return { grade: "same", delta: 0 };
+  // Wound in several colours, it prints none of them on its own.
+  if (coloursOf(spool).length > 1) return null;
   const delta = colourDistance(needed.color, spool.color);
   if (delta <= SAME) return { grade: "same", delta };
   if (delta <= CLOSE) return { grade: "close", delta };
@@ -665,6 +682,10 @@ export const BASE_CSS = `
     rgba(0, 0, 0, 0.2) 93% 99%, transparent 100%);
   transition: background 150ms;
 }
+.fs-spool.fs-multi {
+  background: radial-gradient(closest-side, var(--tp-paper) 0 29%, rgba(0, 0, 0, 0.3) 30% 38%, transparent 39% 92%,
+    rgba(0, 0, 0, 0.2) 93% 99%, transparent 100%), var(--fs-w);
+}
 .fs-spool.fs-l { width: 64px; height: 64px; }
 
 .fs-palette { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -757,9 +778,18 @@ export const swatch = (hex, size = "") =>
     ? `<span class="fs-sw ${size}" style="--fs-c:${hex}" aria-hidden="true"></span>`
     : `<span class="fs-sw fs-any ${size}" aria-hidden="true"></span>`;
 
+/** Several colours around a spool: each its own share, or running into the next for a gradient. */
+export function wound(colors, gradient) {
+  if (gradient) return `conic-gradient(${[...colors, colors[0]].join(", ")})`;
+  const share = 360 / colors.length;
+  return `conic-gradient(${colors.map((c, i) => `${c} ${i * share}deg ${(i + 1) * share}deg`).join(", ")})`;
+}
+
 /** A spool seen from the side, wound with the colour. */
-export const spoolArt = (hex, size = "") =>
-  `<span class="fs-spool ${size}" style="--fs-c:${isHex(hex) ? hex : "var(--tp-divider)"}" aria-hidden="true"></span>`;
+export const spoolArt = (hex, size = "", colors = null, gradient = false) =>
+  colors?.length > 1 && colors.every(isHex)
+    ? `<span class="fs-spool fs-multi ${size}" style="--fs-w:${wound(colors, gradient)}" aria-hidden="true"></span>`
+    : `<span class="fs-spool ${size}" style="--fs-c:${isHex(hex) ? hex : "var(--tp-divider)"}" aria-hidden="true"></span>`;
 
 /** A person's colour, from their id, so they look the same everywhere. */
 export function personColour(id) {
@@ -793,6 +823,9 @@ export function formatGrams(grams, language) {
 
 const colourWord = (t, hex) => t(`colour.${nameOf(hex)}`);
 
+/** A spool's colours in words: "Red / Blue". */
+export const colourWords = (t, spool) => [...new Set(coloursOf(spool).map((hex) => colourWord(t, hex)))].join(" / ");
+
 /** A needed filament's name: "PLA White". */
 export function filamentLabel(t, need) {
   const colour = need.color ? colourWord(t, need.color) : null;
@@ -812,7 +845,7 @@ export function filamentDetail(t, need, language) {
 
 /** A spool's short name: its brand and colour, "Bambu Lab Jade White". */
 export function spoolLabel(t, spool) {
-  return [spool.brand, spool.colorName || colourWord(t, spool.color)].filter(Boolean).join(" ");
+  return [spool.brand, spool.colorName || colourWords(t, spool)].filter(Boolean).join(" ");
 }
 
 /** How a match grades, as a class: everyone together has all, some or none of what's needed. */
@@ -892,7 +925,7 @@ const text = (value, max = 200) => (typeof value === "string" ? value.trim().sli
 /** A spool as the shelf stores it, from one SpoolSwitch exports; null when it can't be one. */
 export function shelfValue(spool) {
   if (!spool || !Number.isInteger(spool.id)) return null;
-  const colour = (Array.isArray(spool.colors) ? spool.colors : []).map((c) => normaliseHex(String(c))).find(Boolean);
+  const colors = (Array.isArray(spool.colors) ? spool.colors : []).map((c) => normaliseHex(String(c))).filter(Boolean);
   const grams = Number.isFinite(spool.remaining_g) ? Math.max(0, Math.min(MAX_GRAMS, Math.round(spool.remaining_g))) : null;
   const where = text(spool.location);
   return spoolValue({
@@ -900,7 +933,9 @@ export function shelfValue(spool) {
     line: "",
     material: text(spool.material) || "Other",
     colorName: text(spool.name),
-    color: colour || "#FFFFFF",
+    color: colors[0] || "#FFFFFF",
+    colors,
+    gradient: spool.color_direction === "longitudinal",
     grams,
     note: `Spoolman #${spool.id}${where ? ` · ${where}` : ""}`,
   });
@@ -1861,7 +1896,7 @@ export default function mount(thingport) {
   }
 
   function drawColours(theirs) {
-    colours = PALETTE.filter(([name]) => theirs.some((entry) => bucketOf(entry.value.color) === name));
+    colours = PALETTE.filter(([name]) => theirs.some((entry) => coloursOf(entry.value).some((hex) => bucketOf(hex) === name)));
     const chosen = PALETTE.find(([name]) => name === filter.colour);
     colourButton.hidden = colours.length < 2 && !chosen;
     colourButton.classList.toggle("fs-on", Boolean(chosen));
@@ -1911,9 +1946,9 @@ export default function mount(thingport) {
     let list = theirs;
     if (filter.material) list = list.filter((entry) => family(entry.value.material) === filter.material);
     if (filter.brand) list = list.filter((entry) => entry.value.brand.trim().toLowerCase() === filter.brand);
-    if (filter.colour) list = list.filter((entry) => bucketOf(entry.value.color) === filter.colour);
+    if (filter.colour) list = list.filter((entry) => coloursOf(entry.value).some((hex) => bucketOf(hex) === filter.colour));
     const order = new Map(everyone.map((person, i) => [person.key, i]));
-    const named = (entry) => entry.value.colorName || t(`colour.${nameOf(entry.value.color)}`);
+    const named = (entry) => entry.value.colorName || colourWords(t, entry.value);
     list = list.toSorted(
       (a, b) =>
         (order.get(ownerKey(a)) ?? 99) - (order.get(ownerKey(b)) ?? 99) ||
@@ -1936,7 +1971,7 @@ export default function mount(thingport) {
     const li = document.createElement("li");
     li.className = `fs-card${entry.mine ? " fs-mine" : ""}${enter ? " fs-enter" : ""}${entry.saving ? " fs-saving" : ""}`;
     li.dataset.key = entry.key;
-    const name = escapeHtml(spool.colorName || t(`colour.${nameOf(spool.color)}`));
+    const name = escapeHtml(spool.colorName || colourWords(t, spool));
     const lineFamily = spool.line ? family(spool.line) : null;
     const sub = escapeHtml(
       [spool.brand, spool.line, lineFamily === family(spool.material) ? "" : spool.material]
@@ -1955,7 +1990,7 @@ export default function mount(thingport) {
     const note = escapeHtml(spool.note);
     li.innerHTML = `
       ${entry.mine ? `<button type="button" class="fs-icon-btn fs-more" aria-haspopup="menu" aria-expanded="false" aria-label="${escapeHtml(t("card.more", { name: spoolLabel(t, spool) }))}" title="${escapeHtml(t("card.moreTitle"))}">${icon("more")}</button>` : ""}
-      <div class="fs-card-top">${spoolArt(spool.color)}<div class="fs-card-text"><b title="${name}">${name}</b><small title="${sub}">${sub}</small></div></div>
+      <div class="fs-card-top">${spoolArt(spool.color, "", spool.colors, spool.gradient)}<div class="fs-card-text"><b title="${name}">${name}</b><small title="${sub}">${sub}</small></div></div>
       ${percent === null ? "" : `<div class="fs-amount${low ? " fs-low" : ""}" aria-hidden="true"><i style="width:${percent}%"></i></div>`}
       <div class="fs-card-meta"><span class="fs-owner">${avatar(t, person)}<span>${escapeHtml(personName(t, person))}</span></span><span>${escapeHtml(amount)}</span></div>
       ${note ? `<small class="fs-card-note" title="${note}">${note}</small>` : ""}`;
@@ -2197,6 +2232,8 @@ export default function mount(thingport) {
       colorName: spool.colorName,
       color: spool.color,
       hex: spool.color,
+      // Kept as they are unless another colour is picked here.
+      several: spool.colors ? { first: spool.color, colors: spool.colors, gradient: spool.gradient } : null,
       amount: spool.grams !== null ? "grams" : spool.left,
       grams: spool.grams !== null ? String(spool.grams) : "",
       note: spool.note,
@@ -2244,7 +2281,10 @@ export default function mount(thingport) {
 
   function showDialogColour({ typed = false } = {}) {
     const state = dialog.state;
+    const several = state.several?.first === state.color ? state.several : null;
     $("art").style.setProperty("--fs-c", state.color);
+    $("art").classList.toggle("fs-multi", Boolean(several));
+    if (several) $("art").style.setProperty("--fs-w", wound(several.colors, several.gradient));
     input("native").value = state.color.toLowerCase();
     if (!typed) input("hex").value = state.hex;
     const bad = !normaliseHex(state.hex);
@@ -2340,6 +2380,7 @@ export default function mount(thingport) {
       material,
       colorName: state.colorName,
       color,
+      ...(state.several?.first === color && { colors: state.several.colors, gradient: state.several.gradient }),
       left: AMOUNTS.includes(state.amount) ? state.amount : null,
       grams,
       note: state.note,

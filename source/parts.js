@@ -2,7 +2,7 @@
 // filament, a spool and how the household's spools cover a model.
 
 import { isHex, nameOf } from "./colour.js";
-import { listNames } from "./shelf.js";
+import { coloursOf, listNames } from "./shelf.js";
 
 /** Styles every root this tool draws into gets: the window, the tab, the badge and its popover. */
 export const BASE_CSS = `
@@ -100,6 +100,10 @@ export const BASE_CSS = `
     rgba(0, 0, 0, 0.2) 93% 99%, transparent 100%);
   transition: background 150ms;
 }
+.fs-spool.fs-multi {
+  background: radial-gradient(closest-side, var(--tp-paper) 0 29%, rgba(0, 0, 0, 0.3) 30% 38%, transparent 39% 92%,
+    rgba(0, 0, 0, 0.2) 93% 99%, transparent 100%), var(--fs-w);
+}
 .fs-spool.fs-l { width: 64px; height: 64px; }
 
 .fs-palette { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -192,9 +196,18 @@ export const swatch = (hex, size = "") =>
     ? `<span class="fs-sw ${size}" style="--fs-c:${hex}" aria-hidden="true"></span>`
     : `<span class="fs-sw fs-any ${size}" aria-hidden="true"></span>`;
 
+/** Several colours around a spool: each its own share, or running into the next for a gradient. */
+export function wound(colors, gradient) {
+  if (gradient) return `conic-gradient(${[...colors, colors[0]].join(", ")})`;
+  const share = 360 / colors.length;
+  return `conic-gradient(${colors.map((c, i) => `${c} ${i * share}deg ${(i + 1) * share}deg`).join(", ")})`;
+}
+
 /** A spool seen from the side, wound with the colour. */
-export const spoolArt = (hex, size = "") =>
-  `<span class="fs-spool ${size}" style="--fs-c:${isHex(hex) ? hex : "var(--tp-divider)"}" aria-hidden="true"></span>`;
+export const spoolArt = (hex, size = "", colors = null, gradient = false) =>
+  colors?.length > 1 && colors.every(isHex)
+    ? `<span class="fs-spool fs-multi ${size}" style="--fs-w:${wound(colors, gradient)}" aria-hidden="true"></span>`
+    : `<span class="fs-spool ${size}" style="--fs-c:${isHex(hex) ? hex : "var(--tp-divider)"}" aria-hidden="true"></span>`;
 
 /** A person's colour, from their id, so they look the same everywhere. */
 export function personColour(id) {
@@ -228,6 +241,9 @@ export function formatGrams(grams, language) {
 
 const colourWord = (t, hex) => t(`colour.${nameOf(hex)}`);
 
+/** A spool's colours in words: "Red / Blue". */
+export const colourWords = (t, spool) => [...new Set(coloursOf(spool).map((hex) => colourWord(t, hex)))].join(" / ");
+
 /** A needed filament's name: "PLA White". */
 export function filamentLabel(t, need) {
   const colour = need.color ? colourWord(t, need.color) : null;
@@ -247,7 +263,7 @@ export function filamentDetail(t, need, language) {
 
 /** A spool's short name: its brand and colour, "Bambu Lab Jade White". */
 export function spoolLabel(t, spool) {
-  return [spool.brand, spool.colorName || colourWord(t, spool.color)].filter(Boolean).join(" ");
+  return [spool.brand, spool.colorName || colourWords(t, spool)].filter(Boolean).join(" ");
 }
 
 /** How a match grades, as a class: everyone together has all, some or none of what's needed. */

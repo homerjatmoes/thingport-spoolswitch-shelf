@@ -21,6 +21,7 @@ import {
   prefillFor,
   profileKey,
   readAll,
+  coloursOf,
   spoolValue,
   spoolsOf,
   writesInTurn,
@@ -34,7 +35,9 @@ import {
   formatGrams,
   icon,
   personName,
+  colourWords,
   spoolArt,
+  wound,
   spoolLabel,
   swatch,
   themeClass,
@@ -234,7 +237,7 @@ export default function mount(thingport) {
   }
 
   function drawColours(theirs) {
-    colours = PALETTE.filter(([name]) => theirs.some((entry) => bucketOf(entry.value.color) === name));
+    colours = PALETTE.filter(([name]) => theirs.some((entry) => coloursOf(entry.value).some((hex) => bucketOf(hex) === name)));
     const chosen = PALETTE.find(([name]) => name === filter.colour);
     colourButton.hidden = colours.length < 2 && !chosen;
     colourButton.classList.toggle("fs-on", Boolean(chosen));
@@ -284,9 +287,9 @@ export default function mount(thingport) {
     let list = theirs;
     if (filter.material) list = list.filter((entry) => family(entry.value.material) === filter.material);
     if (filter.brand) list = list.filter((entry) => entry.value.brand.trim().toLowerCase() === filter.brand);
-    if (filter.colour) list = list.filter((entry) => bucketOf(entry.value.color) === filter.colour);
+    if (filter.colour) list = list.filter((entry) => coloursOf(entry.value).some((hex) => bucketOf(hex) === filter.colour));
     const order = new Map(everyone.map((person, i) => [person.key, i]));
-    const named = (entry) => entry.value.colorName || t(`colour.${nameOf(entry.value.color)}`);
+    const named = (entry) => entry.value.colorName || colourWords(t, entry.value);
     list = list.toSorted(
       (a, b) =>
         (order.get(ownerKey(a)) ?? 99) - (order.get(ownerKey(b)) ?? 99) ||
@@ -309,7 +312,7 @@ export default function mount(thingport) {
     const li = document.createElement("li");
     li.className = `fs-card${entry.mine ? " fs-mine" : ""}${enter ? " fs-enter" : ""}${entry.saving ? " fs-saving" : ""}`;
     li.dataset.key = entry.key;
-    const name = escapeHtml(spool.colorName || t(`colour.${nameOf(spool.color)}`));
+    const name = escapeHtml(spool.colorName || colourWords(t, spool));
     const lineFamily = spool.line ? family(spool.line) : null;
     const sub = escapeHtml(
       [spool.brand, spool.line, lineFamily === family(spool.material) ? "" : spool.material]
@@ -328,7 +331,7 @@ export default function mount(thingport) {
     const note = escapeHtml(spool.note);
     li.innerHTML = `
       ${entry.mine ? `<button type="button" class="fs-icon-btn fs-more" aria-haspopup="menu" aria-expanded="false" aria-label="${escapeHtml(t("card.more", { name: spoolLabel(t, spool) }))}" title="${escapeHtml(t("card.moreTitle"))}">${icon("more")}</button>` : ""}
-      <div class="fs-card-top">${spoolArt(spool.color)}<div class="fs-card-text"><b title="${name}">${name}</b><small title="${sub}">${sub}</small></div></div>
+      <div class="fs-card-top">${spoolArt(spool.color, "", spool.colors, spool.gradient)}<div class="fs-card-text"><b title="${name}">${name}</b><small title="${sub}">${sub}</small></div></div>
       ${percent === null ? "" : `<div class="fs-amount${low ? " fs-low" : ""}" aria-hidden="true"><i style="width:${percent}%"></i></div>`}
       <div class="fs-card-meta"><span class="fs-owner">${avatar(t, person)}<span>${escapeHtml(personName(t, person))}</span></span><span>${escapeHtml(amount)}</span></div>
       ${note ? `<small class="fs-card-note" title="${note}">${note}</small>` : ""}`;
@@ -570,6 +573,8 @@ export default function mount(thingport) {
       colorName: spool.colorName,
       color: spool.color,
       hex: spool.color,
+      // Kept as they are unless another colour is picked here.
+      several: spool.colors ? { first: spool.color, colors: spool.colors, gradient: spool.gradient } : null,
       amount: spool.grams !== null ? "grams" : spool.left,
       grams: spool.grams !== null ? String(spool.grams) : "",
       note: spool.note,
@@ -617,7 +622,10 @@ export default function mount(thingport) {
 
   function showDialogColour({ typed = false } = {}) {
     const state = dialog.state;
+    const several = state.several?.first === state.color ? state.several : null;
     $("art").style.setProperty("--fs-c", state.color);
+    $("art").classList.toggle("fs-multi", Boolean(several));
+    if (several) $("art").style.setProperty("--fs-w", wound(several.colors, several.gradient));
     input("native").value = state.color.toLowerCase();
     if (!typed) input("hex").value = state.hex;
     const bad = !normaliseHex(state.hex);
@@ -713,6 +721,7 @@ export default function mount(thingport) {
       material,
       colorName: state.colorName,
       color,
+      ...(state.several?.first === color && { colors: state.several.colors, gradient: state.several.gradient }),
       left: AMOUNTS.includes(state.amount) ? state.amount : null,
       grams,
       note: state.note,

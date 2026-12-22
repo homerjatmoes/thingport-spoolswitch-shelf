@@ -82,6 +82,15 @@ export const MAX_GRAMS = 100000;
 const inGrams = (value) => Number.isFinite(value) && value >= 0 && value <= MAX_GRAMS;
 const isGrams = (value) => value === null || inGrams(value);
 
+/** The most colours one spool says it's wound in. */
+export const MAX_COLOURS = 12;
+const areColours = (value) =>
+  value === undefined ||
+  (Array.isArray(value) && value.length > 1 && value.length <= MAX_COLOURS && value.every((one) => isHex(one)));
+
+/** Every colour of a spool: several for a dual-colour, gradient or rainbow one, whose `color` is the first. */
+export const coloursOf = (spool) => spool.colors ?? [spool.color];
+
 /** Whether a shared value is a spool this tool wrote, whole: anyone can write anything under its key. */
 export function isSpool(value) {
   return (
@@ -94,6 +103,7 @@ export function isSpool(value) {
     value.material.trim() !== "" &&
     isText(value.colorName) &&
     isHex(value.color) &&
+    areColours(value.colors) &&
     (value.left === null || AMOUNTS.includes(value.left)) &&
     isGrams(value.grams) &&
     isText(value.note, 2000)
@@ -107,16 +117,21 @@ export function spoolValue({
   material,
   colorName = "",
   color,
+  colors = [],
+  gradient = false,
   left = null,
   grams = null,
   note = "",
 }) {
+  const several = [...new Set(colors.map(normaliseHex).filter(Boolean))].slice(0, MAX_COLOURS);
   return {
     brand: brand.trim(),
     line: line.trim(),
     material: material.trim(),
     colorName: colorName.trim(),
     color: normaliseHex(color),
+    // Only where there are several, so every other spool is kept as it always was.
+    ...(several.length > 1 && { colors: several, ...(gradient && { gradient: true }) }),
     left: grams === null ? left : null,
     grams,
     note: note.trim(),
@@ -254,6 +269,8 @@ export function grade(needed, spool) {
   if (spool.grams === 0) return null;
   if (needed.type && family(needed.type) !== family(spool.material)) return null;
   if (!needed.color) return { grade: "same", delta: 0 };
+  // Wound in several colours, it prints none of them on its own.
+  if (coloursOf(spool).length > 1) return null;
   const delta = colourDistance(needed.color, spool.color);
   if (delta <= SAME) return { grade: "same", delta };
   if (delta <= CLOSE) return { grade: "close", delta };

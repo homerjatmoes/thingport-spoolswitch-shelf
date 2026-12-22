@@ -24,7 +24,7 @@ const text = (value, max = 200) => (typeof value === "string" ? value.trim().sli
 /** A spool as the shelf stores it, from one SpoolSwitch exports; null when it can't be one. */
 export function shelfValue(spool) {
   if (!spool || !Number.isInteger(spool.id)) return null;
-  const colour = (Array.isArray(spool.colors) ? spool.colors : []).map((c) => normaliseHex(String(c))).find(Boolean);
+  const colors = (Array.isArray(spool.colors) ? spool.colors : []).map((c) => normaliseHex(String(c))).filter(Boolean);
   const grams = Number.isFinite(spool.remaining_g) ? Math.max(0, Math.min(MAX_GRAMS, Math.round(spool.remaining_g))) : null;
   const where = text(spool.location);
   return spoolValue({
@@ -32,7 +32,9 @@ export function shelfValue(spool) {
     line: "",
     material: text(spool.material) || "Other",
     colorName: text(spool.name),
-    color: colour || "#FFFFFF",
+    color: colors[0] || "#FFFFFF",
+    colors,
+    gradient: spool.color_direction === "longitudinal",
     grams,
     note: `Spoolman #${spool.id}${where ? ` · ${where}` : ""}`,
   });

@@ -1,7 +1,7 @@
 // Tests for the SpoolSwitch sync (this fork): node --test source/test_spoolswitch.mjs
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { isSpool } from "./shelf.js";
+import { grade, isSpool } from "./shelf.js";
 import { fetchExport, shelfValue, syncPlan, syncedKey, URL_KEY } from "./spoolswitch.js";
 
 const ss = (id, more = {}) => ({
@@ -67,4 +67,16 @@ test("fetchExport falls back to the next address and remembers the one that answ
 test("with no address installed, sync says so instead of trying anything", async () => {
   const tp = { storage: { get: async () => null, set: async () => {} }, fetch: async () => assert.fail("fetched") };
   await assert.rejects(fetchExport(tp, []), /No SpoolSwitch address set/);
+});
+
+test("a dual-color or gradient spool keeps every color, and stands in for none of them alone", () => {
+  const dual = shelfValue(ss(4, { material: "PLA", colors: ["#c02020", "#2030C0"], color_direction: "longitudinal" }));
+  assert.ok(isSpool(dual));
+  assert.deepEqual([dual.color, dual.colors, dual.gradient], ["#C02020", ["#C02020", "#2030C0"], true]);
+  assert.equal(grade({ type: "PLA", color: "#C02020" }, dual), null);
+  assert.equal(grade({ type: "PLA", color: null }, dual).grade, "same");
+  assert.equal("gradient" in shelfValue(ss(4, { colors: ["#c02020", "#2030C0"], color_direction: "coaxial" })), false);
+  assert.equal("colors" in shelfValue(ss(4)), false);
+  assert.equal(isSpool({ ...dual, colors: ["red", "x"] }), false);
+  assert.equal(syncPlan([ss(4, { colors: ["#1A1A1A", "#2030C0"] })], [{ key: syncedKey(4), value: shelfValue(ss(4)) }]).set.length, 1);
 });

@@ -26,3 +26,7 @@ Under section 5 of the AGPL, this file records that the work has been modified:
   them in both when it installs. Version 1.0.2-ss.3. README rewritten for installing with your own SpoolSwitch.
 - 2026-12-20 (homerjatmoes): README screenshots in `docs/`. `docs/admin-users-own-tools.png` is cropped and
   highlighted from Thingport's `frontend/src/assets/screenshots/dark/30_admin_tools.png` (AGPL-3.0).
+- 2026-12-22 (homerjatmoes): spools wound in several colors (dual-color, gradient, rainbow). A synced spool keeps every
+  color Spoolman has in `colors`, and `gradient` where they run into each other; its card shows them all, the color
+  filter finds it under each, and it no longer matches a filament of a single color. In `source/shelf.js`,
+  `source/spoolswitch.js`, `source/parts.js` and `source/window.js`, with a test. Version 1.0.2-ss.4.
