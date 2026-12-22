@@ -80,3 +80,14 @@ test("a dual-color or gradient spool keeps every color, and stands in for none o
   assert.equal(isSpool({ ...dual, colors: ["red", "x"] }), false);
   assert.equal(syncPlan([ss(4, { colors: ["#1A1A1A", "#2030C0"] })], [{ key: syncedKey(4), value: shelfValue(ss(4)) }]).set.length, 1);
 });
+
+test("a clear or tinted spool keeps its opacity and never passes for a solid color", () => {
+  const clear = shelfValue(ss(1, { colors: ["#FFFFFF00"] }));
+  assert.ok(isSpool(clear));
+  assert.deepEqual([clear.color, clear.opacity], ["#FFFFFF", 0]);
+  assert.equal(grade({ type: "PETG", color: "#FFFFFF" }, clear), null);
+  assert.equal(grade({ type: "PETG", color: null }, clear).grade, "same");
+  assert.equal(shelfValue(ss(1, { colors: ["#00AEEF80"] })).opacity, 0.5);
+  assert.equal("opacity" in shelfValue(ss(1, { colors: ["#FFFFFFFF"] })), false);
+  assert.equal(isSpool({ ...clear, opacity: "0" }), false);
+});

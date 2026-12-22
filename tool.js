@@ -241,6 +241,15 @@ const areColours = (value) =>
 /** Every colour of a spool: several for a dual-colour, gradient or rainbow one, whose `color` is the first. */
 export const coloursOf = (spool) => spool.colors ?? [spool.color];
 
+/** Below this a filament is see-through: clear at 0, tinted above. */
+export const OPAQUE = 0.95;
+/** How solid a colour written "#RRGGBBAA" is, 0 to 1; 1 for one that doesn't say. */
+export const opacityOf = (hex) => {
+  const alpha = typeof hex === "string" ? hex.trim().match(/^#?[0-9a-f]{6}([0-9a-f]{2})$/i)?.[1] : null;
+  return alpha ? Math.round((Number.parseInt(alpha, 16) / 255) * 100) / 100 : 1;
+};
+const isOpacity = (value) => value === undefined || (Number.isFinite(value) && value >= 0 && value < OPAQUE);
+
 /** Whether a shared value is a spool this tool wrote, whole: anyone can write anything under its key. */
 export function isSpool(value) {
   return (
@@ -254,6 +263,7 @@ export function isSpool(value) {
     isText(value.colorName) &&
     isHex(value.color) &&
     areColours(value.colors) &&
+    isOpacity(value.opacity) &&
     (value.left === null || AMOUNTS.includes(value.left)) &&
     isGrams(value.grams) &&
     isText(value.note, 2000)
@@ -269,6 +279,7 @@ export function spoolValue({
   color,
   colors = [],
   gradient = false,
+  opacity = 1,
   left = null,
   grams = null,
   note = "",
@@ -282,6 +293,7 @@ export function spoolValue({
     color: normaliseHex(color),
     // Only where there are several, so every other spool is kept as it always was.
     ...(several.length > 1 && { colors: several, ...(gradient && { gradient: true }) }),
+    ...(several.length < 2 && opacity < OPAQUE && { opacity }),
     left: grams === null ? left : null,
     grams,
     note: note.trim(),
@@ -421,6 +433,8 @@ export function grade(needed, spool) {
   if (!needed.color) return { grade: "same", delta: 0 };
   // Wound in several colours, it prints none of them on its own.
   if (coloursOf(spool).length > 1) return null;
+  // See-through, it's none of the solid colours: clear is kept as white, and doesn't print white.
+  if (spool.opacity !== undefined) return null;
   const delta = colourDistance(needed.color, spool.color);
   if (delta <= SAME) return { grade: "same", delta };
   if (delta <= CLOSE) return { grade: "close", delta };
@@ -785,9 +799,17 @@ export function wound(colors, gradient) {
   return `conic-gradient(${colors.map((c, i) => `${c} ${i * share}deg ${(i + 1) * share}deg`).join(", ")})`;
 }
 
+/** A see-through colour over a checkerboard, as Spoolman shows it. */
+export function seeThrough(hex, opacity) {
+  const tint = `color-mix(in srgb, ${hex} ${Math.round(opacity * 100)}%, transparent)`;
+  return `linear-gradient(${tint}, ${tint}), repeating-conic-gradient(#bbb 0 25%, #fff 0 50%) 0 0 / 10px 10px`;
+}
+
 /** A spool seen from the side, wound with the colour. */
-export const spoolArt = (hex, size = "", colors = null, gradient = false) =>
-  colors?.length > 1 && colors.every(isHex)
+export const spoolArt = (hex, size = "", colors = null, gradient = false, opacity = 1) =>
+  opacity < 1 && isHex(hex)
+    ? `<span class="fs-spool fs-multi ${size}" style="--fs-w:${seeThrough(hex, opacity)}" aria-hidden="true"></span>`
+    : colors?.length > 1 && colors.every(isHex)
     ? `<span class="fs-spool fs-multi ${size}" style="--fs-w:${wound(colors, gradient)}" aria-hidden="true"></span>`
     : `<span class="fs-spool ${size}" style="--fs-c:${isHex(hex) ? hex : "var(--tp-divider)"}" aria-hidden="true"></span>`;
 
@@ -935,6 +957,7 @@ export function shelfValue(spool) {
     colorName: text(spool.name),
     color: colors[0] || "#FFFFFF",
     colors,
+    opacity: colors.length === 1 ? opacityOf(String(spool.colors.find((c) => normaliseHex(String(c))))) : 1,
     gradient: spool.color_direction === "longitudinal",
     grams,
     note: `Spoolman #${spool.id}${where ? ` · ${where}` : ""}`,
@@ -1990,7 +2013,7 @@ export default function mount(thingport) {
     const note = escapeHtml(spool.note);
     li.innerHTML = `
       ${entry.mine ? `<button type="button" class="fs-icon-btn fs-more" aria-haspopup="menu" aria-expanded="false" aria-label="${escapeHtml(t("card.more", { name: spoolLabel(t, spool) }))}" title="${escapeHtml(t("card.moreTitle"))}">${icon("more")}</button>` : ""}
-      <div class="fs-card-top">${spoolArt(spool.color, "", spool.colors, spool.gradient)}<div class="fs-card-text"><b title="${name}">${name}</b><small title="${sub}">${sub}</small></div></div>
+      <div class="fs-card-top">${spoolArt(spool.color, "", spool.colors, spool.gradient, spool.opacity)}<div class="fs-card-text"><b title="${name}">${name}</b><small title="${sub}">${sub}</small></div></div>
       ${percent === null ? "" : `<div class="fs-amount${low ? " fs-low" : ""}" aria-hidden="true"><i style="width:${percent}%"></i></div>`}
       <div class="fs-card-meta"><span class="fs-owner">${avatar(t, person)}<span>${escapeHtml(personName(t, person))}</span></span><span>${escapeHtml(amount)}</span></div>
       ${note ? `<small class="fs-card-note" title="${note}">${note}</small>` : ""}`;
@@ -2233,6 +2256,7 @@ export default function mount(thingport) {
       color: spool.color,
       hex: spool.color,
       // Kept as they are unless another colour is picked here.
+      opacity: spool.opacity === undefined ? null : { of: spool.color, value: spool.opacity },
       several: spool.colors ? { first: spool.color, colors: spool.colors, gradient: spool.gradient } : null,
       amount: spool.grams !== null ? "grams" : spool.left,
       grams: spool.grams !== null ? String(spool.grams) : "",
@@ -2283,7 +2307,9 @@ export default function mount(thingport) {
     const state = dialog.state;
     const several = state.several?.first === state.color ? state.several : null;
     $("art").style.setProperty("--fs-c", state.color);
-    $("art").classList.toggle("fs-multi", Boolean(several));
+    const clear = state.opacity?.of === state.color ? state.opacity : null;
+    $("art").classList.toggle("fs-multi", Boolean(several || clear));
+    if (clear) $("art").style.setProperty("--fs-w", seeThrough(clear.of, clear.value));
     if (several) $("art").style.setProperty("--fs-w", wound(several.colors, several.gradient));
     input("native").value = state.color.toLowerCase();
     if (!typed) input("hex").value = state.hex;
@@ -2381,6 +2407,7 @@ export default function mount(thingport) {
       colorName: state.colorName,
       color,
       ...(state.several?.first === color && { colors: state.several.colors, gradient: state.several.gradient }),
+      ...(state.opacity?.of === color && { opacity: state.opacity.value }),
       left: AMOUNTS.includes(state.amount) ? state.amount : null,
       grams,
       note: state.note,

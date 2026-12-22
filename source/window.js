@@ -37,6 +37,7 @@ import {
   personName,
   colourWords,
   spoolArt,
+  seeThrough,
   wound,
   spoolLabel,
   swatch,
@@ -331,7 +332,7 @@ export default function mount(thingport) {
     const note = escapeHtml(spool.note);
     li.innerHTML = `
       ${entry.mine ? `<button type="button" class="fs-icon-btn fs-more" aria-haspopup="menu" aria-expanded="false" aria-label="${escapeHtml(t("card.more", { name: spoolLabel(t, spool) }))}" title="${escapeHtml(t("card.moreTitle"))}">${icon("more")}</button>` : ""}
-      <div class="fs-card-top">${spoolArt(spool.color, "", spool.colors, spool.gradient)}<div class="fs-card-text"><b title="${name}">${name}</b><small title="${sub}">${sub}</small></div></div>
+      <div class="fs-card-top">${spoolArt(spool.color, "", spool.colors, spool.gradient, spool.opacity)}<div class="fs-card-text"><b title="${name}">${name}</b><small title="${sub}">${sub}</small></div></div>
       ${percent === null ? "" : `<div class="fs-amount${low ? " fs-low" : ""}" aria-hidden="true"><i style="width:${percent}%"></i></div>`}
       <div class="fs-card-meta"><span class="fs-owner">${avatar(t, person)}<span>${escapeHtml(personName(t, person))}</span></span><span>${escapeHtml(amount)}</span></div>
       ${note ? `<small class="fs-card-note" title="${note}">${note}</small>` : ""}`;
@@ -574,6 +575,7 @@ export default function mount(thingport) {
       color: spool.color,
       hex: spool.color,
       // Kept as they are unless another colour is picked here.
+      opacity: spool.opacity === undefined ? null : { of: spool.color, value: spool.opacity },
       several: spool.colors ? { first: spool.color, colors: spool.colors, gradient: spool.gradient } : null,
       amount: spool.grams !== null ? "grams" : spool.left,
       grams: spool.grams !== null ? String(spool.grams) : "",
@@ -624,7 +626,9 @@ export default function mount(thingport) {
     const state = dialog.state;
     const several = state.several?.first === state.color ? state.several : null;
     $("art").style.setProperty("--fs-c", state.color);
-    $("art").classList.toggle("fs-multi", Boolean(several));
+    const clear = state.opacity?.of === state.color ? state.opacity : null;
+    $("art").classList.toggle("fs-multi", Boolean(several || clear));
+    if (clear) $("art").style.setProperty("--fs-w", seeThrough(clear.of, clear.value));
     if (several) $("art").style.setProperty("--fs-w", wound(several.colors, several.gradient));
     input("native").value = state.color.toLowerCase();
     if (!typed) input("hex").value = state.hex;
@@ -722,6 +726,7 @@ export default function mount(thingport) {
       colorName: state.colorName,
       color,
       ...(state.several?.first === color && { colors: state.several.colors, gradient: state.several.gradient }),
+      ...(state.opacity?.of === color && { opacity: state.opacity.value }),
       left: AMOUNTS.includes(state.amount) ? state.amount : null,
       grams,
       note: state.note,

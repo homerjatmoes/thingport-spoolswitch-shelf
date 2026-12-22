@@ -6,7 +6,7 @@
 // hand. A synced spool edited here is put back as Spoolman has it on the next sync: Spoolman is where it's kept.
 
 import { normaliseHex } from "./colour.js";
-import { MAX_GRAMS, SPOOL, spoolValue } from "./shelf.js";
+import { MAX_GRAMS, opacityOf, SPOOL, spoolValue } from "./shelf.js";
 
 /** The key of a spool a sync made. */
 export const SYNCED = `${SPOOL}ss-`;
@@ -34,6 +34,7 @@ export function shelfValue(spool) {
     colorName: text(spool.name),
     color: colors[0] || "#FFFFFF",
     colors,
+    opacity: colors.length === 1 ? opacityOf(String(spool.colors.find((c) => normaliseHex(String(c))))) : 1,
     gradient: spool.color_direction === "longitudinal",
     grams,
     note: `Spoolman #${spool.id}${where ? ` · ${where}` : ""}`,

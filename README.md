@@ -59,6 +59,9 @@ written to SpoolSwitch or Spoolman.
 A dual-color, gradient or rainbow spool shows all its colors when its filament is set to multicolor in Spoolman. It
 prints none of them on its own, so it doesn't count as having a single-color filament a model needs.
 
+A clear or tinted spool shows as see-through when its color has an opacity in Spoolman (0 for clear), and doesn't count
+as a solid color either.
+
 When there are several addresses, the one that answered is tried first next time. If none answers, the message lists
 why each failed.
 

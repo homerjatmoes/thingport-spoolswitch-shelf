@@ -91,6 +91,15 @@ const areColours = (value) =>
 /** Every colour of a spool: several for a dual-colour, gradient or rainbow one, whose `color` is the first. */
 export const coloursOf = (spool) => spool.colors ?? [spool.color];
 
+/** Below this a filament is see-through: clear at 0, tinted above. */
+export const OPAQUE = 0.95;
+/** How solid a colour written "#RRGGBBAA" is, 0 to 1; 1 for one that doesn't say. */
+export const opacityOf = (hex) => {
+  const alpha = typeof hex === "string" ? hex.trim().match(/^#?[0-9a-f]{6}([0-9a-f]{2})$/i)?.[1] : null;
+  return alpha ? Math.round((Number.parseInt(alpha, 16) / 255) * 100) / 100 : 1;
+};
+const isOpacity = (value) => value === undefined || (Number.isFinite(value) && value >= 0 && value < OPAQUE);
+
 /** Whether a shared value is a spool this tool wrote, whole: anyone can write anything under its key. */
 export function isSpool(value) {
   return (
@@ -104,6 +113,7 @@ export function isSpool(value) {
     isText(value.colorName) &&
     isHex(value.color) &&
     areColours(value.colors) &&
+    isOpacity(value.opacity) &&
     (value.left === null || AMOUNTS.includes(value.left)) &&
     isGrams(value.grams) &&
     isText(value.note, 2000)
@@ -119,6 +129,7 @@ export function spoolValue({
   color,
   colors = [],
   gradient = false,
+  opacity = 1,
   left = null,
   grams = null,
   note = "",
@@ -132,6 +143,7 @@ export function spoolValue({
     color: normaliseHex(color),
     // Only where there are several, so every other spool is kept as it always was.
     ...(several.length > 1 && { colors: several, ...(gradient && { gradient: true }) }),
+    ...(several.length < 2 && opacity < OPAQUE && { opacity }),
     left: grams === null ? left : null,
     grams,
     note: note.trim(),
@@ -271,6 +283,8 @@ export function grade(needed, spool) {
   if (!needed.color) return { grade: "same", delta: 0 };
   // Wound in several colours, it prints none of them on its own.
   if (coloursOf(spool).length > 1) return null;
+  // See-through, it's none of the solid colours: clear is kept as white, and doesn't print white.
+  if (spool.opacity !== undefined) return null;
   const delta = colourDistance(needed.color, spool.color);
   if (delta <= SAME) return { grade: "same", delta };
   if (delta <= CLOSE) return { grade: "close", delta };

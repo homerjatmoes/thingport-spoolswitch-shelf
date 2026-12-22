@@ -203,9 +203,17 @@ export function wound(colors, gradient) {
   return `conic-gradient(${colors.map((c, i) => `${c} ${i * share}deg ${(i + 1) * share}deg`).join(", ")})`;
 }
 
+/** A see-through colour over a checkerboard, as Spoolman shows it. */
+export function seeThrough(hex, opacity) {
+  const tint = `color-mix(in srgb, ${hex} ${Math.round(opacity * 100)}%, transparent)`;
+  return `linear-gradient(${tint}, ${tint}), repeating-conic-gradient(#bbb 0 25%, #fff 0 50%) 0 0 / 10px 10px`;
+}
+
 /** A spool seen from the side, wound with the colour. */
-export const spoolArt = (hex, size = "", colors = null, gradient = false) =>
-  colors?.length > 1 && colors.every(isHex)
+export const spoolArt = (hex, size = "", colors = null, gradient = false, opacity = 1) =>
+  opacity < 1 && isHex(hex)
+    ? `<span class="fs-spool fs-multi ${size}" style="--fs-w:${seeThrough(hex, opacity)}" aria-hidden="true"></span>`
+    : colors?.length > 1 && colors.every(isHex)
     ? `<span class="fs-spool fs-multi ${size}" style="--fs-w:${wound(colors, gradient)}" aria-hidden="true"></span>`
     : `<span class="fs-spool ${size}" style="--fs-c:${isHex(hex) ? hex : "var(--tp-divider)"}" aria-hidden="true"></span>`;
 
