@@ -3,7 +3,7 @@
 > under [AGPL-3.0-only](LICENSE). It adds a read-only **Sync** that fills the shelf from a
 > [SpoolSwitch](https://github.com/homerjatmoes/spoolswitch) server (your Spoolman spools), keeping multicolor and
 > see-through filament as such. See [`NOTICE.md`](NOTICE.md) for the upstream commit and the list of changes.
-> Current version: 1.0.2-ss.5. The original tool's description follows unchanged.
+> Current version: 1.0.2-ss.6. The original tool's description follows unchanged.
 
 ## What you need
 
@@ -62,6 +62,9 @@ written to SpoolSwitch or Spoolman.
 
 A dual-color, gradient or rainbow spool shows all its colors when its filament is set to multicolor in Spoolman. It
 prints none of them on its own, so it doesn't count as having a single-color filament a model needs.
+
+Colors are named and filtered by hue first, so blues stay blue, dark purple reads as indigo and silvers file under
+gray (the original tool's nearest-color measure got these wrong).
 
 A clear or tinted spool shows as see-through when its color has an opacity in Spoolman (0 for clear), and doesn't count
 as a solid color either.

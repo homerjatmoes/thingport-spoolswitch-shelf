@@ -84,7 +84,7 @@ test("CIEDE2000 gives the published values for the reference pairs", () => {
   assert.ok(Math.abs(colourDistance("#FFFFFF", "#000000") - 100) < 0.01);
 });
 
-test("a colour gets the plain name it's nearest", () => {
+test("a colour gets its plain name", () => {
   assert.equal(nameOf("#F3F2EE"), "white");
   assert.equal(nameOf("#1B1B1D"), "black");
   assert.equal(nameOf("#C62828"), "red");
@@ -495,4 +495,18 @@ test("writes to one key go in the order they were made", async () => {
   await assert.rejects(inTurn("k", async () => Promise.reject(new Error("no"))));
   await inTurn("k", async () => order.push("after a failure"));
   assert.deepEqual(order, ["first", "second", "after a failure"]);
+});
+
+test("names and filter buckets go by hue (fork): blues stay blue, dark purple is indigo", () => {
+  const cases = [
+    ["#0000FF", "blue", "blue"], ["#192FA6", "blue", "blue"], ["#0A2989", "navy", "blue"], ["#11204B", "navy", "blue"],
+    ["#21003F", "indigo", "purple"], ["#7142A3", "purple", "purple"], ["#AEEAFF", "cyan", "blue"], ["#15A9C2", "cyan", "blue"],
+    ["#FFFF00", "yellow", "yellow"], ["#C4D100", "lime", "green"], ["#EEE7D4", "beige", "beige"], ["#E7E7DE", "white", "white"],
+    ["#D5D8DD", "lightGrey", "grey"], ["#2B4739", "green", "green"], ["#825244", "brown", "brown"], ["#E3B5D9", "pink", "pink"],
+    ["#800020", "red", "red"], ["#F57C00", "orange", "orange"], ["#D4AF37", "gold", "yellow"],
+  ];
+  for (const [hex, name, bucket] of cases) {
+    assert.equal(nameOf(hex), name, `${hex} name`);
+    assert.equal(bucketOf(hex), bucket, `${hex} bucket`);
+  }
 });

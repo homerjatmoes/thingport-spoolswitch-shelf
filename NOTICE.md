@@ -32,3 +32,7 @@ Under section 5 of the AGPL, this file records that the work has been modified:
   `source/spoolswitch.js`, `source/parts.js` and `source/window.js`, with a test. Version 1.0.2-ss.4.
 - 2026-12-22 (homerjatmoes): see-through filament. A synced spool whose color has an opacity in Spoolman keeps it in
   `opacity`, shows over a checkerboard and doesn't match a solid color. Same files. Version 1.0.2-ss.5.
+- 2026-12-23 (homerjatmoes): colour names and the shelf's colour-filter buckets go by hue first, then lightness and
+  chroma (OKLCH), instead of the nearest of the named colours by CIEDE2000, which put pure blue under purple, dark
+  blues under black and pale blues under white. Added the `indigo` name (`colour.indigo` in every locale). In
+  `source/colour.js`, with a test. Version 1.0.2-ss.6.
