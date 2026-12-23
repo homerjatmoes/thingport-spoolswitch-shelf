@@ -1,8 +1,9 @@
 > **This is a fork.** *Filament shelf (SpoolSwitch)* is a modified copy of Thingport's **Filament shelf** tool, by
 > Tautvydas Derzinskas and the [Thingport](https://github.com/TautvydasDerzinskas/Thingport) contributors, licensed
-> under [AGPL-3.0-only](LICENSE). It adds (planned) a read-only sync of spools from a
-> [SpoolSwitch](https://github.com/homerjatmoes/spoolswitch) server. See [`NOTICE.md`](NOTICE.md) for the upstream
-> commit and the list of changes. The original tool's description follows unchanged.
+> under [AGPL-3.0-only](LICENSE). It adds a read-only **Sync** that fills the shelf from a
+> [SpoolSwitch](https://github.com/homerjatmoes/spoolswitch) server (your Spoolman spools), keeping multicolor and
+> see-through filament as such. See [`NOTICE.md`](NOTICE.md) for the upstream commit and the list of changes.
+> Current version: 1.0.2-ss.5. The original tool's description follows unchanged.
 
 ## What you need
 
@@ -13,7 +14,9 @@
   <sub>Screenshot from Thingport's own documentation (AGPL-3.0), highlighted.</sub>
 - **[SpoolSwitch](https://github.com/homerjatmoes/spoolswitch)** in front of your Spoolman, at a version with the
   read-only `GET /api/export/spools`. Open `<your SpoolSwitch address>/api/export/spools` in a browser: it should show
-  JSON starting `{"source":"spoolswitch"`.
+  JSON starting `{"source":"spoolswitch"`. For multicolor and see-through spools, use SpoolSwitch from 2026-12-22 on
+  (v1.3.0 or later shows its version in its header): its export carries every color, their opacity and
+  `color_direction`. With an older one those spools sync as their first color.
 - An address for SpoolSwitch that **the Thingport server** can reach. The request is made by Thingport's backend, not
   your browser. On Unraid, a container on `br0` with its own IP usually can't be reached from other containers unless
   **Settings → Docker → Host access to custom networks** is on, so a reverse-proxy address may be the one that works.
@@ -37,7 +40,8 @@
    ![The Sync button beside Add spool](docs/sync-button.png)
 
 Run the same line again to update. It offers the address you gave last time (kept in that browser), replaces the tool
-and keeps its spools. To change the address, run it and type the new one.
+and keeps its spools. To change the address, run it and type the new one. After an update, press **Sync** once so
+synced spools pick up anything the new version reads from SpoolSwitch.
 
 The address goes into two places when you install: the tool's allowed `hosts` (Thingport only lets a tool reach the
 hosts it declares, fixed when it's saved) and the list Sync tries. That's why it's asked by the installer rather than
@@ -63,7 +67,8 @@ A clear or tinted spool shows as see-through when its color has an opacity in Sp
 as a solid color either.
 
 When there are several addresses, the one that answered is tried first next time. If none answers, the message lists
-why each failed.
+why each failed. The fill bar on a card assumes a 1 kg spool, so a full 250 g spool looks a quarter full; the grams on
+the card are exact.
 
 ---
 
